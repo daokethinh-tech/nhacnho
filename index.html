@@ -42,6 +42,8 @@
 }
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+.masked{-webkit-text-security:disc;text-security:disc}
 html,body{margin:0;background:var(--bg);color:var(--text);
   font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -117,6 +119,14 @@ header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 8
 .fab{position:fixed;right:18px;bottom:calc(20px + var(--safe-b));width:60px;height:60px;border-radius:18px;border:0;background:var(--accent);color:#fff;box-shadow:0 8px 24px rgba(37,99,235,.4);display:grid;place-items:center;z-index:30}
 .fab svg{width:28px;height:28px}
 
+.fab-mic{right:auto;left:18px;background:var(--card);color:var(--accent);box-shadow:0 6px 20px rgba(0,0,0,.18);border:1px solid var(--line)}
+.mic-desk{display:none}
+@media (min-width:720px){.mic-desk{display:grid}}
+.voice{text-align:center}
+.mic-ring{width:96px;height:96px;border-radius:50%;margin:18px auto 10px;background:var(--accent);color:#fff;display:grid;place-items:center;animation:pulse 1.4s ease-out infinite}
+.mic-ring svg{width:40px;height:40px}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(37,99,235,.55)}100%{box-shadow:0 0 0 26px rgba(37,99,235,0)}}
+#vText{min-height:72px;margin:6px 16px 0;font-size:17px;line-height:1.5;text-align:left;background:var(--bg);border-radius:12px;padding:12px}
 /* dialog / sheet */
 dialog{border:0;padding:0;background:var(--card);color:var(--text);border-radius:18px;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 40px);box-shadow:0 20px 60px rgba(0,0,0,.3)}
 dialog::backdrop{background:rgba(10,12,16,.45)}
@@ -188,6 +198,9 @@ textarea.inp{resize:vertical;min-height:70px}
     <button class="add-desk" id="addDesk">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Thêm nhắc
     </button>
+    <button class="icon-btn mic-desk" id="micBtn" aria-label="Nói để đặt nhắc" title="Nói để đặt nhắc">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0014 0M12 17v5M8 22h8"/></svg>
+    </button>
     <button class="icon-btn" id="themeBtn" aria-label="Đổi giao diện sáng/tối"></button>
     <button class="icon-btn" id="textBtn" aria-label="Dán văn bản để AI đọc" title="Dán văn bản — AI lọc, rút gọn và đặt nhắc">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2M8 12h8M8 16h5"/></svg>
@@ -209,11 +222,14 @@ textarea.inp{resize:vertical;min-height:70px}
       <button class="tab on" data-tab="active">Đang chờ</button>
       <button class="tab" data-tab="done">Đã xong</button>
     </div>
-    <input class="search" id="search" type="search" placeholder="Tìm…">
+    <input class="search" id="search" type="text" inputmode="search" name="q-nhachan" placeholder="Tìm…" autocomplete="off" autocorrect="off" spellcheck="false" readonly onfocus="this.removeAttribute('readonly')" data-lpignore="true" data-1p-ignore="true" data-form-type="other">
   </div>
   <div id="list"></div>
 </main>
 
+<button class="fab fab-mic" id="micFab" aria-label="Nói để đặt nhắc">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0014 0M12 17v5"/></svg>
+</button>
 <button class="fab" id="fab" aria-label="Thêm nhắc">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
 </button>
@@ -358,7 +374,7 @@ textarea.inp{resize:vertical;min-height:70px}
       </ol>
       <h3>Các máy sau (điện thoại)</h3>
       <p style="margin:4px 0">Trên máy đã kết nối bấm <b>Lấy mã cho máy khác</b>, gửi mã qua Zalo, rồi dán mã đó vào ô dưới. Mã có kèm luôn key AI.</p>
-      <input class="inp" id="syncInput" autocomplete="off" placeholder="Dán token ghp_… hoặc mã NH1.…" style="margin-top:10px">
+      <input class="inp" id="syncInput" name="sync-code-nhachan" autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" placeholder="Dán token ghp_… hoặc mã NH1.…" style="margin-top:10px">
       <button class="btn primary" id="syncConnect" style="width:100%;margin-top:10px">Kết nối</button>
     </div>
     <div id="syncOn" hidden>
@@ -371,6 +387,15 @@ textarea.inp{resize:vertical;min-height:70px}
     </div>
     <p class="hint" id="syncMsg"></p>
   </div>
+</dialog>
+
+<!-- Giọng nói -->
+<dialog id="voiceDlg" class="voice">
+  <div class="mic-ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0014 0M12 17v5M8 22h8"/></svg></div>
+  <div class="hint" id="vStatus"></div>
+  <div id="vText"></div>
+  <p class="hint" style="margin:10px 16px 0;text-align:left">VD: “Nhắc tôi 3 giờ chiều mai họp với AM, nhắc trước 30 phút” · “Thứ 6 tuần này nộp báo cáo tồn kho” · “30 phút nữa gọi lại khách” · “Mỗi tối 9 giờ chốt KQKD”</p>
+  <div class="dlg-f" style="border:0;justify-content:center;margin-top:6px"><button class="btn" id="vCancel">Huỷ</button><button class="btn primary" id="vDone" style="min-width:120px">✓ Xong</button></div>
 </dialog>
 
 <!-- Dán văn bản -->
@@ -420,7 +445,7 @@ textarea.inp{resize:vertical;min-height:70px}
       <option value="claude">Claude (Anthropic) — trả phí</option>
     </select>
     <label class="f" for="aiKey">API key</label>
-    <input class="inp" id="aiKey" type="password" autocomplete="off" placeholder="Dán API key vào đây">
+    <input class="inp masked" id="aiKey" type="text" name="ai-key-nhachan" autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" placeholder="Dán API key vào đây">
     <div class="hint" id="aiKeyHelp"></div>
     <label class="f" for="aiModel">Model (để trống = mặc định)</label>
     <input class="inp" id="aiModel" autocomplete="off">
@@ -1040,17 +1065,21 @@ function aiPrompt(){
   const n = new Date();
   const wd = ['Chủ nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'][n.getDay()];
   const tz = -n.getTimezoneOffset() / 60;
-  return `Bạn là trợ lý tạo lời nhắc công việc. Đọc nội dung (ảnh chụp tin nhắn/thông báo hoặc văn bản) và trích ra các việc cần làm có hạn chót.
+  return `Bạn là trợ lý tạo lời nhắc công việc rất thông minh. Đọc nội dung (ảnh chụp tin nhắn/thông báo, văn bản, hoặc ghi âm giọng nói tiếng Việt) và trích ra các việc cần làm có thời hạn.
 Bây giờ là ${wd}, ${pad(n.getDate())}/${pad(n.getMonth()+1)}/${n.getFullYear()} ${pad(n.getHours())}:${pad(n.getMinutes())} (GMT${tz >= 0 ? '+' : ''}${tz}).
 
 Chỉ trả về JSON đúng dạng:
-{"tasks":[{"title":"...","deadline":"YYYY-MM-DDTHH:mm","link":"...","note":"..."}]}
+{"tasks":[{"title":"...","deadline":"YYYY-MM-DDTHH:mm","link":"...","note":"...","remind":[60,0],"repeat":"none"}]}
 
 Quy tắc:
 - title: tiếng Việt, ngắn gọn nhưng đủ hiểu (tối đa ~70 ký tự), bắt đầu bằng động từ, nêu rõ việc gì + đối tượng/kỳ. VD: "Giải trình chiết khấu & TG30 T10.2026", "Hoàn thành khoá LMS T12: Giá trị Trung thực".
 - deadline: giờ địa phương dạng YYYY-MM-DDTHH:mm. "17h00" = 17:00, "23h59" = 23:59. Có ngày mà không có giờ → 17:00. Không ghi năm → lấy lần gần nhất sắp tới. Hiểu "hôm nay", "mai", "thứ 6 này"… theo thời điểm hiện tại. Giờ gửi tin nhắn (VD "11:16 SA" cạnh tên người gửi) KHÔNG phải deadline. Không có hạn → null.
 - link: URL đầy đủ quan trọng nhất (link tài liệu/biểu mẫu cần làm). Nếu link hiện ở nhiều chỗ, lấy bản đầy đủ nhất. Không có → "".
 - note: rút gọn nội dung cho dễ đọc nhưng KHÔNG mất ý chính. 2–6 dòng ngắn, mỗi dòng bắt đầu "- ", mỗi dòng một ý: ai làm / làm gì / gửi cho ai / điều kiện, lưu ý bắt buộc. Giữ nguyên số liệu, mã số, tên người, mã NV, tên file/cột ([AA], [AB]…), kỳ báo cáo. Bỏ lời chào, xã giao, cảm ơn, chữ ký, nhắc lại deadline và link (đã có trường riêng).
+- Thời gian nói tự nhiên: "30 phút nữa" = bây giờ + 30 phút; "3 giờ chiều" = 15:00; "8 giờ tối"/"tối nay 8h" = 20:00; "trưa mai" = 12:00 ngày mai; chỉ nói "sáng" = 08:00, "chiều" = 14:00, "tối" = 20:00; "thứ 6 này" = thứ Sáu tuần này (nếu đã qua thì tuần sau); "thứ 2 tuần sau"; "cuối tháng" = ngày cuối tháng 17:00; "đầu tháng sau" = ngày 1 tháng sau 08:00. Giờ đã qua trong hôm nay mà không nói ngày → hiểu là ngày mai.
+- remind: mảng số phút nhắc trước hạn, có 0 = đúng giờ. Nếu người dùng nói "nhắc trước 30 phút" → [30,0]; "trước 1 ngày" → [1440,0]. Không nói → null (app tự dùng mặc định).
+- repeat: "daily" nếu "mỗi ngày/hằng ngày/mỗi tối…", "weekly" nếu "mỗi tuần/thứ 2 hàng tuần", "monthly" nếu "hằng tháng/mỗi tháng", còn lại "none".
+- Với giọng nói: viết lại thành việc cần làm gọn gàng (bỏ "nhắc tôi", "ờ", "à", từ đệm), sửa lỗi nghe nhầm hiển nhiên; note chỉ ghi chi tiết thêm nếu có (người liên quan, địa điểm, số liệu), không có thì "".
 - Mỗi việc có hạn riêng là một task. Thường chỉ có 1 task.
 - Không bịa thông tin không có trong nội dung.`;
 }
@@ -1079,9 +1108,11 @@ async function aiFetch(url, opt){
   catch (e) { if (ctl.signal.reason === 'user') throw new Error('Đã huỷ.'); if (ctl.signal.aborted) return { ok: false, status: 408, json: async () => ({ error: { message: 'quá 25 giây' } }) }; throw new Error('Không kết nối được AI — kiểm tra mạng.'); }
   finally { clearTimeout(t); }
 }
-async function callGemini(img, text){
+async function callGemini(img, text, audio){
   const parts = [{ text: aiPrompt() }];
   if (img) parts.push({ inline_data: { mime_type: img.mime, data: img.data } });
+  if (audio) { parts.push({ text: 'Đây là ghi âm giọng nói tiếng Việt của người dùng muốn đặt lời nhắc:' }); parts.push({ inline_data: { mime_type: audio.mime, data: audio.data } }); }
+  if (audio && text) { parts.push({ text: 'Bản nhận dạng chữ tự động (có thể sai, chỉ để tham khảo):\n' + text }); text = null; }
   if (text) parts.push({ text: 'Nội dung:\n' + text });
   const models = [...new Set([ai.model || AI_DEFAULT_MODEL.gemini, 'gemini-2.5-flash-lite', 'gemini-flash-latest'])];
   let last = '';
@@ -1129,12 +1160,15 @@ function parseAITasks(raw){
     const m = String(t.deadline || '').match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/);
     if (m) dl = new Date(+m[1], +m[2]-1, +m[3], +m[4], +m[5]).getTime();
     let link = String(t.link || '').trim(); if (link && !/^https?:\/\//i.test(link)) link = '';
-    return { title: String(t.title || '').trim().slice(0, 200), deadline: dl, link, note: String(t.note || '').trim() };
+    const remind = Array.isArray(t.remind) ? [...new Set(t.remind.map(Number).filter(x => Number.isFinite(x) && x >= 0 && x <= 43200))].sort((a, b) => b - a) : null;
+    const repeat = ['daily', 'weekly', 'monthly'].includes(t.repeat) ? t.repeat : 'none';
+    return { title: String(t.title || '').trim().slice(0, 200), deadline: dl, link, note: String(t.note || '').trim(), remind: remind?.length ? remind : null, repeat };
   }).filter(t => t.title);
 }
-async function aiExtract({ blob, text }){
+async function aiExtract({ blob, text, audio, voice }){
   const img = blob ? await imageToB64(blob) : null;
-  const raw = ai.provider === 'claude' ? await callClaude(img, text) : await callGemini(img, text);
+  if (voice && text && !audio) text = '(Bản chép lời giọng nói) ' + text;
+  const raw = ai.provider === 'claude' ? await callClaude(img, text) : await callGemini(img, text, audio);
   return parseAITasks(raw);
 }
 
@@ -1187,9 +1221,22 @@ async function handleText(text, inForm){
 }
 function formParse(text){ if (ai.key) handleText(text, true); else applyParse(text); }
 
+const dupKey = i => String(i.title || '').toLowerCase().normalize('NFC').replace(/\s+/g, ' ').trim() + '|' + Math.round((i.deadline || 0) / MIN);
+function findDup(t){ const k = dupKey(t); return items.find(i => !i.deleted && !i.done && dupKey(i) === k); }
 function addFromTask(t){
-  const it = normalize({ title: t.title, deadline: t.deadline, link: t.link, note: t.note, remind: DEFAULT_REMIND.slice(), id: uid(), createdAt: Date.now() });
+  const ex = findDup(t); if (ex) { ex.dup = true; return ex; }
+  const it = normalize({ title: t.title, deadline: t.deadline, link: t.link, note: t.note, remind: t.remind || DEFAULT_REMIND.slice(), repeat: t.repeat || 'none', id: uid(), createdAt: Date.now() });
   markPastOffsets(it); items.push(it); return it;
+}
+// Gộp các lời nhắc trùng (cùng nội dung + cùng hạn), giữ bản tạo sớm nhất
+function dedupe(){
+  const seen = new Map(); let n = 0; const now = Date.now();
+  for (const i of [...items].sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0))) {
+    if (i.deleted || i.done) continue;
+    const k = dupKey(i);
+    if (seen.has(k)) { i.deleted = true; i.updatedAt = now; n++; } else seen.set(k, i);
+  }
+  return n;
 }
 function fillForm(t){
   if (!$('#formDlg').open) openForm(null, {});
@@ -1197,6 +1244,8 @@ function fillForm(t){
   if (t.deadline) $('#fDeadline').value = toLocalInput(t.deadline);
   if (t.link) $('#fLink').value = t.link;
   if (t.note) $('#fNote').value = t.note;
+  if (t.remind) { formRemind = t.remind.slice(); renderRemind(); }
+  if (t.repeat && t.repeat !== 'none') $('#fRepeat').value = t.repeat;
   $('#parseMsg').textContent = t.deadline ? '✓ Đã điền — kiểm tra rồi bấm Lưu' : '⚠ Không thấy hạn chót — chọn hạn bên dưới';
   if (!t.deadline) $('#fDeadline').focus();
 }
@@ -1207,7 +1256,9 @@ function applyTasks(tasks, allowAuto){
     const t = tasks[0];
     if (allowAuto && ai.auto && t.deadline && t.deadline > now) {
       if ($('#formDlg').open) $('#formDlg').close();
-      const it = addFromTask(t); save(); render();
+      const it = addFromTask(t);
+      if (it.dup) { delete it.dup; tab = 'active'; render(); toast('Lời nhắc này đã có rồi: ' + it.title, 'Xem', () => openForm(it.id), 6000); return; }
+      save(); tab = 'active'; query = ''; $('#search').value = ''; render();
       toast(`✓ Đã đặt nhắc: ${t.title} · ${fmtDeadline(t.deadline)}`, 'Sửa', () => openForm(it.id), 8000);
       maybeAskNotif();
     } else fillForm(t);
@@ -1218,7 +1269,7 @@ function applyTasks(tasks, allowAuto){
   $('#multiAdd').onclick = () => {
     const picked = $$('#multiList input:checked').map(x => tasks[+x.dataset.i]);
     const tmr = new Date(); tmr.setDate(tmr.getDate() + 1); tmr.setHours(17, 0, 0, 0);
-    picked.forEach(t => addFromTask({ ...t, deadline: t.deadline || tmr.getTime() }));
+    picked.forEach(t => { const it = addFromTask({ ...t, deadline: t.deadline || tmr.getTime() }); delete it.dup; });
     save(); render(); $('#multiDlg').close(); if ($('#formDlg').open) $('#formDlg').close();
     toast(`✓ Đã đặt ${picked.length} lời nhắc`); maybeAskNotif();
   };
@@ -1333,7 +1384,8 @@ async function syncNow(manual){
     const before = cloudSig(items);
     const merged = mergeLists(items, remote);
     const changedLocal = cloudSig(merged) !== before;
-    items = merged; localStorage.setItem(KEY, JSON.stringify(items));
+    items = merged; const nd = dedupe(); localStorage.setItem(KEY, JSON.stringify(items));
+    if (nd) { render(); }
     if (cloudSig(merged) !== cloudSig(remote.map(normalize))) {
       await gh('/gists/' + sync.gistId, { method: 'PATCH', body: JSON.stringify({ files: { [GIST_FILE]: { content: JSON.stringify({ app: 'nhac-han', v: 1, updatedAt: Date.now(), items: forCloud(items) }) } } }) });
     }
@@ -1530,9 +1582,111 @@ $('#textBtn').onclick = () => {
 $('#qPaste').onclick = async () => { try { const t = await navigator.clipboard.readText(); if (t) $('#qText').value = t; } catch { $('#qText').focus(); toast('Giữ vào ô rồi chọn Dán'); } };
 $('#qGo').onclick = () => { const t = $('#qText').value.trim(); if (!t) return $('#qText').focus(); $('#textDlg').close(); handleText(t, false); };
 
+/* ================== Nhập bằng giọng nói ================== */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let vRec = null, vMedia = null, vChunks = [], vStream = null, vFinal = '', vInterim = '', vTimer = null, vStart = 0, vCancelled = false;
+
+// Đổi bản ghi âm (webm/mp4) → WAV 16kHz mono để Gemini nhận được ở mọi máy
+async function toWav(blob){
+  const buf = await blob.arrayBuffer();
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  const ctx = new Ctx();
+  let audio;
+  try { audio = await new Promise((ok, no) => { const p = ctx.decodeAudioData(buf, ok, no); if (p?.then) p.then(ok, no); }); } finally { ctx.close?.(); }
+  const rate = 16000, len = Math.max(1, Math.round(audio.duration * rate));
+  const off = new OfflineAudioContext(1, len, rate);
+  const src = off.createBufferSource(); src.buffer = audio; src.connect(off.destination); src.start();
+  const pcm = (await off.startRendering()).getChannelData(0);
+  const out = new DataView(new ArrayBuffer(44 + pcm.length * 2));
+  const w = (o, s) => [...s].forEach((c, i) => out.setUint8(o + i, c.charCodeAt(0)));
+  w(0, 'RIFF'); out.setUint32(4, 36 + pcm.length * 2, true); w(8, 'WAVE'); w(12, 'fmt ');
+  out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, 1, true); out.setUint32(24, rate, true);
+  out.setUint32(28, rate * 2, true); out.setUint16(32, 2, true); out.setUint16(34, 16, true); w(36, 'data'); out.setUint32(40, pcm.length * 2, true);
+  for (let i = 0; i < pcm.length; i++) out.setInt16(44 + i * 2, Math.max(-1, Math.min(1, pcm[i])) * 0x7fff, true);
+  let bin = ''; const bytes = new Uint8Array(out.buffer);
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return { mime: 'audio/wav', data: btoa(bin) };
+}
+
+function vRender(){
+  $('#vText').innerHTML = (vFinal || vInterim) ? esc(vFinal) + '<span style="opacity:.55">' + esc(vInterim) + '</span>' : '<span class="hint">Đang nghe… hãy nói việc cần nhắc và thời gian</span>';
+}
+async function startVoice(){
+  vFinal = ''; vInterim = ''; vChunks = []; vCancelled = false;
+  $('#vStatus').textContent = 'Đang mở micro…'; vRender(); $('#voiceDlg').showModal();
+  try {
+    vStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+  } catch (e) {
+    $('#voiceDlg').close();
+    toast(e.name === 'NotAllowedError' ? 'Bạn chưa cho phép dùng micro — bấm biểu tượng ổ khoá trên thanh địa chỉ để cho phép.' : 'Không mở được micro: ' + e.message, null, null, 6000);
+    return;
+  }
+  // Ghi âm để gửi Gemini (hiểu tiếng Việt tốt nhất)
+  const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'].find(t => window.MediaRecorder?.isTypeSupported?.(t)) || '';
+  try { vMedia = new MediaRecorder(vStream, mime ? { mimeType: mime } : undefined); vMedia.ondataavailable = e => e.data.size && vChunks.push(e.data); vMedia.start(250); } catch { vMedia = null; }
+  // Chữ chạy trực tiếp (nếu trình duyệt hỗ trợ)
+  if (SR) {
+    try {
+      vRec = new SR(); vRec.lang = 'vi-VN'; vRec.interimResults = true; vRec.continuous = true;
+      vRec.onresult = e => { vInterim = ''; for (let i = e.resultIndex; i < e.results.length; i++) { const t = e.results[i][0].transcript; if (e.results[i].isFinal) vFinal += t + ' '; else vInterim += t; } vRender(); };
+      vRec.onerror = () => {};
+      vRec.start();
+    } catch { vRec = null; }
+  }
+  vStart = Date.now();
+  clearInterval(vTimer);
+  vTimer = setInterval(() => { const s = Math.round((Date.now() - vStart) / 1000); $('#vStatus').textContent = '🔴 Đang ghi ' + s + 's — nói xong bấm "Xong"'; if (s >= 60) stopVoice(); }, 300);
+}
+function cleanupVoice(){
+  clearInterval(vTimer);
+  try { vRec?.stop(); } catch {} vRec = null;
+  vStream?.getTracks().forEach(t => t.stop()); vStream = null;
+}
+async function stopVoice(){
+  if (!$('#voiceDlg').open) return;
+  const recorder = vMedia; vMedia = null;
+  const blob = await new Promise(res => {
+    if (!recorder || recorder.state === 'inactive') return res(null);
+    recorder.onstop = () => res(vChunks.length ? new Blob(vChunks, { type: recorder.mimeType || 'audio/webm' }) : null);
+    recorder.stop();
+  });
+  await new Promise(r => setTimeout(r, 250)); // chờ câu cuối của nhận dạng chữ
+  cleanupVoice();
+  $('#voiceDlg').close();
+  if (vCancelled) return;
+  const transcript = (vFinal + vInterim).trim();
+  if (!blob && !transcript) return toast('Không nghe được gì, thử lại nhé');
+  await handleVoice(blob, transcript);
+}
+async function handleVoice(blob, transcript){
+  if (!ai.key) {
+    if (!transcript) return toast('Cần API key Gemini để AI hiểu giọng nói', 'Cài đặt', openAISettings, 7000);
+    openForm(); $('#pasteText').value = transcript; applyParse(transcript); return;
+  }
+  try {
+    busy('AI đang xử lý giọng nói…', '0 giây…');
+    let audio = null;
+    if (blob && ai.provider !== 'claude') { try { audio = await toWav(blob); } catch (e) { console.warn('toWav', e); } }
+    if (!audio && !transcript) throw new Error('Không xử lý được bản ghi âm. Thử lại hoặc gõ nội dung.');
+    const tasks = await aiExtract({ audio, text: transcript || null, voice: true });
+    unbusy(); applyTasks(tasks, true);
+  } catch (e) { unbusy(); toast(e.message, null, null, 6000); }
+}
+$('#vDone').onclick = stopVoice;
+$('#vCancel').onclick = () => { vCancelled = true; try { vMedia?.stop(); } catch {} vMedia = null; cleanupVoice(); $('#voiceDlg').close(); };
+$('#voiceDlg').addEventListener('cancel', () => { vCancelled = true; try { vMedia?.stop(); } catch {} vMedia = null; cleanupVoice(); });
+$('#micBtn').onclick = startVoice; $('#micFab').onclick = startVoice;
+if (!navigator.mediaDevices?.getUserMedia) { $('#micBtn').hidden = true; $('#micFab').hidden = true; }
+
 /* ================== Khởi động ================== */
 $$('.tab').forEach(b => b.onclick = () => { tab = b.dataset.tab; render(); });
-$('#search').addEventListener('input', e => { query = e.target.value; render(); });
+const looksSecret = v => /^(gh[pousr]_|github_pat_|AIza|sk-|NH1\.)/.test(v.trim());
+$('#search').addEventListener('input', e => {
+  if (looksSecret(e.target.value)) { e.target.value = ''; query = ''; render(); return; } // trình duyệt tự điền nhầm token
+  query = e.target.value; render();
+});
+// Xoá giá trị trình duyệt tự điền vào ô tìm khi mở trang
+[0, 300, 1200, 3000].forEach(ms => setTimeout(() => { const el = $('#search'); if (el.value && (looksSecret(el.value) || document.activeElement !== el)) { el.value = ''; if (query) { query = ''; render(); } } }, ms));
 $('#fab').onclick = () => openForm();
 $('#addDesk').onclick = () => openForm();
 document.addEventListener('click', e => { if (e.target.closest('[data-close]')) e.target.closest('dialog').close(); });
@@ -1545,6 +1699,7 @@ window.addEventListener('online', () => syncNow());
 setInterval(() => { if (document.visibilityState === 'visible') syncNow(); }, 60000);
 
 items = items.map(normalize);
+if (dedupe()) { saveLocal(); setTimeout(() => toast('Đã gộp các lời nhắc bị trùng'), 600); }
 render(); renderBanners(); checkImportHash(); updateBadge(); checkShared();
 setTimeout(checkDue, 800);
 syncNow();
