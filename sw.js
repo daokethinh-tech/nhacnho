@@ -1,5 +1,5 @@
 // Nhắc Hạn — service worker: chạy offline + bấm thông báo để mở app
-const CACHE = 'nhachan-v2';
+const CACHE = 'nhachan-v3';
 const ASSETS = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png',
   './icons/apple-touch-icon.png', './icons/favicon.png'];
