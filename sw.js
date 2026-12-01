@@ -1,5 +1,5 @@
 // Nhắc Hạn — service worker: chạy offline + bấm thông báo để mở app
-const CACHE = 'nhachan-v3';
+const CACHE = 'nhachan-v4';
 const ASSETS = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png',
   './icons/apple-touch-icon.png', './icons/favicon.png'];
@@ -42,6 +42,16 @@ self.addEventListener('fetch', e => {
       return res;
     }).catch(() => caches.match(req, { ignoreSearch: true }).then(r => r || caches.match('./index.html')))
   );
+});
+
+// Thông báo đẩy từ máy gửi (GitHub Actions)
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch { d = { title: 'Nhắc Hạn', body: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'Nhắc Hạn', {
+    body: d.body || '', tag: d.tag || undefined, renotify: true, requireInteraction: true,
+    icon: './icons/icon-192.png', badge: './icons/icon-192.png', data: { id: d.id }
+  }));
 });
 
 self.addEventListener('notificationclick', e => {

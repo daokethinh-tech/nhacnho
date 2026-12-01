@@ -189,6 +189,9 @@ textarea.inp{resize:vertical;min-height:70px}
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Thêm nhắc
     </button>
     <button class="icon-btn" id="themeBtn" aria-label="Đổi giao diện sáng/tối"></button>
+    <button class="icon-btn" id="textBtn" aria-label="Dán văn bản để AI đọc" title="Dán văn bản — AI lọc, rút gọn và đặt nhắc">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2M8 12h8M8 16h5"/></svg>
+    </button>
     <button class="icon-btn" id="snapBtn" aria-label="Đọc ảnh bằng AI" title="Đọc ảnh bằng AI (hoặc Ctrl+V ảnh)">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 00-2 2v9a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></svg>
     </button>
@@ -282,6 +285,7 @@ textarea.inp{resize:vertical;min-height:70px}
   <div class="dlg-h"><h2>Tuỳ chọn</h2><button class="icon-btn" data-close aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="dlg-b menu-list">
     <button data-act="sync"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 01-15.5 6.2L3 16M3 12a9 9 0 0115.5-6.2L21 8M21 3v5h-5M3 21v-5h5"/></svg><span>Đồng bộ điện thoại ↔ máy tính<small id="syncMenuState"></small></span></button>
+    <button data-act="push"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M9 7h6M9 11h6M12 17h.01"/></svg><span>Thông báo đẩy về điện thoại<small>Báo cả khi đã tắt app</small></span></button>
     <button data-act="notif"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1112 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 003.4 0"/></svg><span>Bật / thử thông báo<small id="notifState"></small></span></button>
     <button data-act="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span>Cài đặt AI đọc ảnh<small id="aiState"></small></span></button>
     <button data-act="icsAll"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Đưa tất cả vào Lịch điện thoại<small>File .ics — Lịch tự báo kể cả khi tắt app</small></span></button>
@@ -335,7 +339,7 @@ textarea.inp{resize:vertical;min-height:70px}
     <h3>💻 Máy tính (Chrome / Edge)</h3>
     <ol><li>Bấm biểu tượng <b>Cài đặt</b> ở cuối thanh địa chỉ (hoặc menu → Cài đặt Nhắc Hạn).</li><li>Cho phép thông báo khi được hỏi.</li></ol>
     <h3>⚠️ Lưu ý quan trọng</h3>
-    <p>Thông báo của web-app chỉ chắc chắn hiện khi app đang mở hoặc chạy nền. Với việc <b>không được quên</b>, bấm nút <b>📅 Lịch</b> trên lời nhắc để đưa vào Lịch điện thoại — Lịch sẽ báo đúng giờ kể cả khi đã tắt app.</p>
+    <p>Muốn báo cả khi đã tắt app: menu ⋯ → <b>Thông báo đẩy về điện thoại</b>. Ngoài ra, thông báo của web-app chỉ chắc chắn hiện khi app đang mở hoặc chạy nền. Với việc <b>không được quên</b>, bấm nút <b>📅 Lịch</b> trên lời nhắc để đưa vào Lịch điện thoại — Lịch sẽ báo đúng giờ kể cả khi đã tắt app.</p>
     <p>Dữ liệu lưu riêng trên từng máy. Dùng <b>Gửi sang máy khác</b> để chuyển lời nhắc từ máy tính sang điện thoại (gửi link qua Zalo).</p>
   </div>
 </dialog>
@@ -367,6 +371,35 @@ textarea.inp{resize:vertical;min-height:70px}
     </div>
     <p class="hint" id="syncMsg"></p>
   </div>
+</dialog>
+
+<!-- Dán văn bản -->
+<dialog id="textDlg" class="sheet">
+  <div class="dlg-h"><h2>Dán văn bản</h2><button class="icon-btn" data-close aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="dlg-b">
+    <p class="hint" style="margin-top:0" id="textHint"></p>
+    <textarea class="inp" id="qText" rows="9" placeholder="Dán nguyên tin nhắn / email / thông báo vào đây…"></textarea>
+  </div>
+  <div class="dlg-f"><button class="btn" id="qPaste">📋 Dán</button><span class="sp"></span><button class="btn primary" id="qGo">✨ AI đọc &amp; đặt nhắc</button></div>
+</dialog>
+
+<!-- Thông báo đẩy -->
+<dialog id="pushDlg" class="sheet">
+  <div class="dlg-h"><h2>Thông báo đẩy</h2><button class="icon-btn" data-close aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="dlg-b guide">
+    <p class="hint" style="margin-top:0">Điện thoại nhận thông báo như Zalo, kể cả khi đã tắt app. Máy gửi chạy miễn phí trên GitHub mỗi ~5 phút nên có thể <b>trễ 5–15 phút</b> so với mốc.</p>
+    <div id="pushRows"></div>
+    <details id="pushSetup" class="paste" style="margin-top:10px">
+      <summary>⚙️ Cài máy gửi (làm 1 lần, trên máy tính)</summary>
+      <ol style="margin-top:8px">
+        <li><button class="btn sm" id="pushCopyToken">Copy token đồng bộ</button></li>
+        <li>Mở <a href="https://github.com/daokethinh-tech/nhacnho/settings/secrets/actions/new" target="_blank" rel="noopener"><b>trang thêm Secret</b></a> → <b>Name</b>: <code>GIST_TOKEN</code> → <b>Secret</b>: dán token → <b>Add secret</b>.</li>
+        <li>Xong. Bấm <b>Gửi thử</b> bên dưới để kiểm tra.</li>
+      </ol>
+    </details>
+    <p class="hint" id="pushMsg"></p>
+  </div>
+  <div class="dlg-f"><span class="sp"></span><button class="btn" data-close>Đóng</button><button class="btn primary" id="pushTest">Gửi thử</button></div>
 </dialog>
 
 <!-- Xác nhận -->
@@ -885,6 +918,7 @@ $('#menuDlg').addEventListener('click', async e => {
   if (act === 'ai') { $('#menuDlg').close(); openAISettings(); return; }
   $('#menuDlg').close();
   if (act === 'sync') { openSync(); return; }
+  if (act === 'push') { openPush(); return; }
   if (act === 'icsAll') { const a = items.filter(i => !i.done && !i.deleted); if (!a.length) return toast('Không có lời nhắc đang chờ'); download('nhac-han.ics', buildICS(a), 'text/calendar;charset=utf-8'); toast(`Đã tải ${a.length} lời nhắc — mở file để thêm vào Lịch`); }
   else if (act === 'share') shareItems(items.filter(i => !i.done && !i.deleted));
   else if (act === 'backup') { download(`nhac-han-${new Date().toISOString().slice(0,10)}.json`, JSON.stringify({app:'nhac-han', v:1, items}, null, 2), 'application/json'); }
@@ -1016,7 +1050,7 @@ Quy tắc:
 - title: tiếng Việt, ngắn gọn nhưng đủ hiểu (tối đa ~70 ký tự), bắt đầu bằng động từ, nêu rõ việc gì + đối tượng/kỳ. VD: "Giải trình chiết khấu & TG30 T10.2026", "Hoàn thành khoá LMS T12: Giá trị Trung thực".
 - deadline: giờ địa phương dạng YYYY-MM-DDTHH:mm. "17h00" = 17:00, "23h59" = 23:59. Có ngày mà không có giờ → 17:00. Không ghi năm → lấy lần gần nhất sắp tới. Hiểu "hôm nay", "mai", "thứ 6 này"… theo thời điểm hiện tại. Giờ gửi tin nhắn (VD "11:16 SA" cạnh tên người gửi) KHÔNG phải deadline. Không có hạn → null.
 - link: URL đầy đủ quan trọng nhất (link tài liệu/biểu mẫu cần làm). Nếu link hiện ở nhiều chỗ, lấy bản đầy đủ nhất. Không có → "".
-- note: tóm tắt các yêu cầu/lưu ý quan trọng, 1–4 dòng ngắn, mỗi dòng bắt đầu "- ". Bỏ lời chào, cảm ơn, chữ ký.
+- note: rút gọn nội dung cho dễ đọc nhưng KHÔNG mất ý chính. 2–6 dòng ngắn, mỗi dòng bắt đầu "- ", mỗi dòng một ý: ai làm / làm gì / gửi cho ai / điều kiện, lưu ý bắt buộc. Giữ nguyên số liệu, mã số, tên người, mã NV, tên file/cột ([AA], [AB]…), kỳ báo cáo. Bỏ lời chào, xã giao, cảm ơn, chữ ký, nhắc lại deadline và link (đã có trường riêng).
 - Mỗi việc có hạn riêng là một task. Thường chỉ có 1 task.
 - Không bịa thông tin không có trong nội dung.`;
 }
@@ -1404,6 +1438,97 @@ $('#themeBtn').onclick = () => {
 };
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => applyTheme(theme));
 applyTheme(theme);
+
+/* ================== Thông báo đẩy (kể cả khi tắt app) ================== */
+const PUSH_FILE = 'nhac-han-push.json', PUSH_STATE_FILE = 'nhac-han-push-state.json';
+const pushSupported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const b64uToBytes = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+const bytesToB64u = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const deviceName = () => { const u = navigator.userAgent; return /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) || (isIOS && !/iPhone/.test(u)) ? 'iPad' : /Android/.test(u) ? 'Android' : /Windows/.test(u) ? 'Máy tính Windows' : /Mac/.test(u) ? 'Mac' : 'Thiết bị'; };
+
+async function readGistFiles(){
+  const g = await gh('/gists/' + sync.gistId);
+  const read = async name => { const f = g.files?.[name]; if (!f) return null; const t = f.truncated ? await (await fetch(f.raw_url, { cache: 'no-store' })).text() : f.content; try { return JSON.parse(t); } catch { return null; } };
+  return { push: await read(PUSH_FILE), state: await read(PUSH_STATE_FILE) };
+}
+const writePush = push => gh('/gists/' + sync.gistId, { method: 'PATCH', body: JSON.stringify({ files: { [PUSH_FILE]: { content: JSON.stringify(push) } } }) });
+
+async function makeVapid(){
+  const kp = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+  const pub = await crypto.subtle.exportKey('raw', kp.publicKey);
+  const jwk = await crypto.subtle.exportKey('jwk', kp.privateKey);
+  return { publicKey: bytesToB64u(pub), privateKey: jwk.d, subject: 'https://daokethinh-tech.github.io/nhacnho/' };
+}
+async function currentSub(){ try { const reg = await navigator.serviceWorker.getRegistration(); return reg ? await reg.pushManager.getSubscription() : null; } catch { return null; } }
+
+async function enablePush(){
+  if (!sync.gistId) throw new Error('Cần bật Đồng bộ trước.');
+  if (!pushSupported) throw new Error(isIOS && !isStandalone ? 'Trên iPhone: mở bằng Safari → Chia sẻ → Thêm vào MH chính, rồi mở app từ màn hình chính.' : 'Trình duyệt này không hỗ trợ thông báo đẩy.');
+  const perm = await Notification.requestPermission(); renderBanners();
+  if (perm !== 'granted') throw new Error('Bạn chưa cho phép thông báo.');
+  const reg = await navigator.serviceWorker.ready;
+  let { push } = await readGistFiles();
+  push ||= { subs: [] }; push.subs ||= [];
+  if (!push.vapid) push.vapid = await makeVapid();
+  let sub = await reg.pushManager.getSubscription();
+  if (sub) { const k = sub.options?.applicationServerKey; if (k && bytesToB64u(k) !== push.vapid.publicKey) { await sub.unsubscribe(); sub = null; } }
+  if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uToBytes(push.vapid.publicKey) });
+  const j = sub.toJSON();
+  push.subs = push.subs.filter(s => s.endpoint !== j.endpoint);
+  push.subs.push({ endpoint: j.endpoint, keys: j.keys, device: deviceName(), addedAt: Date.now() });
+  await writePush(push);
+}
+async function disablePush(){
+  const sub = await currentSub(); if (!sub) return;
+  try { const { push } = await readGistFiles(); if (push?.subs) { push.subs = push.subs.filter(s => s.endpoint !== sub.endpoint); await writePush(push); } } catch {}
+  await sub.unsubscribe();
+}
+async function testPush(){ const { push } = await readGistFiles(); if (!push?.subs?.length) throw new Error('Chưa có máy nào bật thông báo đẩy.'); push.testAt = Date.now(); await writePush(push); }
+
+const REPO_URL = 'https://github.com/daokethinh-tech/nhacnho';
+async function openPush(){
+  $('#pushDlg').showModal();
+  $('#pushMsg').textContent = '';
+  const row = (ok, text, btn = '') => `<div class="task-pick" style="align-items:center"><span style="font-size:18px">${ok ? '✅' : '⬜'}</span><span style="flex:1">${text}</span>${btn}</div>`;
+  const sub = await currentSub();
+  let html = row(!!sync.gistId, '<b>Đồng bộ dữ liệu</b><small>Máy gửi đọc lời nhắc từ dữ liệu đồng bộ</small>', sync.gistId ? '' : '<button class="btn sm primary" data-p="sync">Bật</button>');
+  if (isIOS) html += row(isStandalone, '<b>Cài app ra màn hình chính</b><small>Safari → Chia sẻ → Thêm vào MH chính</small>');
+  html += row(!!sub, `<b>Máy này nhận thông báo</b><small>${deviceName()}</small>`, sub ? '<button class="btn sm" data-p="off">Tắt</button>' : '<button class="btn sm primary" data-p="on">Bật</button>');
+  let st = null, push = null;
+  if (sync.gistId) { try { ({ state: st, push } = await readGistFiles()); } catch {} }
+  const ran = st?.lastRun;
+  const fresh = ran && Date.now() - ran < 40 * MIN;
+  html += row(fresh, '<b>Máy gửi trên GitHub</b><small>' + (ran ? 'Chạy lần cuối: ' + fmtDeadline(ran) + (fresh ? '' : ' — đang không chạy') : 'Chưa chạy lần nào — cần cài 1 lần (bên dưới)') + '</small>');
+  if (push?.subs?.length) html += `<p class="hint" style="margin:8px 2px 0">Thiết bị đang nhận: ${push.subs.map(s => esc(s.device || '?')).join(', ')}</p>`;
+  $('#pushRows').innerHTML = html;
+  $('#pushSetup').open = !fresh;
+}
+$('#pushRows').addEventListener('click', async e => {
+  const b = e.target.closest('[data-p]'); if (!b) return;
+  const a = b.dataset.p;
+  if (a === 'sync') { $('#pushDlg').close(); openSync(); return; }
+  b.disabled = true; $('#pushMsg').textContent = 'Đang xử lý…';
+  try { if (a === 'on') await enablePush(); else await disablePush(); await openPush(); $('#pushMsg').textContent = a === 'on' ? '✓ Đã bật trên máy này.' : 'Đã tắt trên máy này.'; }
+  catch (err) { $('#pushMsg').textContent = '❌ ' + err.message; b.disabled = false; }
+});
+$('#pushTest').onclick = async () => {
+  try { await testPush(); $('#pushMsg').textContent = '✓ Đã gửi yêu cầu thử — thông báo sẽ tới trong khoảng 5–15 phút (hoặc bấm "Run workflow" trên GitHub để chạy ngay).'; }
+  catch (e) { $('#pushMsg').textContent = '❌ ' + e.message; }
+};
+$('#pushCopyToken').onclick = async () => {
+  if (!sync.token) return $('#pushMsg').textContent = 'Chưa bật đồng bộ nên chưa có token.';
+  try { await navigator.clipboard.writeText(sync.token); $('#pushMsg').textContent = '✓ Đã copy token — dán vào ô "Secret" trên GitHub.'; }
+  catch { prompt('Copy token này:', sync.token); }
+};
+
+/* Dán văn bản nhanh */
+$('#textBtn').onclick = () => {
+  $('#qText').value = '';
+  $('#textHint').textContent = ai.key ? 'AI sẽ lọc bỏ phần thừa, rút gọn thành vài ý chính, lấy deadline + link rồi đặt nhắc.' : 'Chưa có key AI: app chỉ tự lấy deadline & link, không rút gọn được. Thêm key ở menu ⋯ → Cài đặt AI đọc ảnh.';
+  $('#textDlg').showModal(); setTimeout(() => $('#qText').focus(), 50);
+};
+$('#qPaste').onclick = async () => { try { const t = await navigator.clipboard.readText(); if (t) $('#qText').value = t; } catch { $('#qText').focus(); toast('Giữ vào ô rồi chọn Dán'); } };
+$('#qGo').onclick = () => { const t = $('#qText').value.trim(); if (!t) return $('#qText').focus(); $('#textDlg').close(); handleText(t, false); };
 
 /* ================== Khởi động ================== */
 $$('.tab').forEach(b => b.onclick = () => { tab = b.dataset.tab; render(); });

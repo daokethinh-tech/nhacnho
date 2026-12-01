@@ -1,0 +1,42 @@
+name: Gửi thông báo nhắc hạn
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'   # GitHub chạy mỗi ~5 phút (có thể trễ vài phút)
+  workflow_dispatch: {}      # cho phép bấm "Run workflow" để chạy ngay
+
+concurrency:
+  group: push-sender
+  cancel-in-progress: false
+
+permissions:
+  contents: write            # chỉ để giữ workflow không bị GitHub tắt sau 60 ngày
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Cài web-push
+        working-directory: push
+        run: npm install --no-audit --no-fund --silent
+      - name: Gửi thông báo
+        working-directory: push
+        env:
+          GIST_TOKEN: ${{ secrets.GIST_TOKEN }}
+        run: node send.mjs
+      - name: Giữ workflow hoạt động (commit rỗng nếu repo im lặng > 50 ngày)
+        run: |
+          last=$(git log -1 --format=%ct)
+          if [ $(( $(date +%s) - last )) -gt $(( 50*86400 )) ]; then
+            git config user.name "nhac-han-bot"
+            git config user.email "nhac-han-bot@users.noreply.github.com"
+            git commit --allow-empty -m "keepalive"
+            git push
+          fi
