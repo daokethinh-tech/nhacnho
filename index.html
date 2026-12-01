@@ -151,6 +151,18 @@ textarea.inp{resize:vertical;min-height:70px}
 .guide ol{padding-left:20px;margin:6px 0}.guide li{margin:5px 0}
 .guide h3{font-size:15px;margin:14px 0 4px}
 
+/* AI */
+.busy{text-align:center;padding:26px 24px 22px;width:min(320px,calc(100vw - 40px))}
+.spin{width:38px;height:38px;border:4px solid var(--accent-soft);border-top-color:var(--accent);border-radius:50%;margin:0 auto 14px;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.busy p{margin:0;font-weight:600}.busy small{display:block;color:var(--muted);margin-top:4px}
+.check-row{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:14.5px}
+.check-row input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--accent);flex:none}
+.task-pick{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;display:flex;gap:10px}
+.task-pick input{width:20px;height:20px;accent-color:var(--accent);flex:none}
+.task-pick b{display:block}.task-pick small{color:var(--muted)}
+.drop-hint{position:fixed;inset:0;background:rgba(37,99,235,.15);border:3px dashed var(--accent);z-index:90;display:none;place-items:center;font-size:20px;font-weight:700;color:var(--accent)}
+.drop-hint.on{display:grid}
 /* toast */
 .toast{width:max-content;position:fixed;left:50%;bottom:calc(92px + var(--safe-b));transform:translateX(-50%) translateY(20px);background:#1f2430;color:#fff;padding:11px 14px;border-radius:12px;display:flex;gap:12px;align-items:center;opacity:0;pointer-events:none;transition:.2s;z-index:100;max-width:calc(100vw - 24px);font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
 .toast.show{opacity:1;transform:translateX(-50%);pointer-events:auto}
@@ -165,6 +177,9 @@ textarea.inp{resize:vertical;min-height:70px}
     <h1>Nhắc Hạn</h1>
     <button class="add-desk" id="addDesk">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Thêm nhắc
+    </button>
+    <button class="icon-btn" id="snapBtn" aria-label="Đọc ảnh bằng AI" title="Đọc ảnh bằng AI (hoặc Ctrl+V ảnh)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 00-2 2v9a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></svg>
     </button>
     <button class="icon-btn" id="menuBtn" aria-label="Menu">
       <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
@@ -197,13 +212,14 @@ textarea.inp{resize:vertical;min-height:70px}
     </div>
     <div class="dlg-b">
       <details class="paste" id="pasteBox">
-        <summary>✨ Dán tin nhắn — tự điền tiêu đề, deadline, link</summary>
+        <summary>✨ Dán tin nhắn hoặc ảnh — AI tự điền</summary>
         <textarea class="inp" id="pasteText" rows="4" placeholder="Dán nguyên tin nhắn thông báo vào đây (VD: …Deadline: 17h00 ngày 05/12/2026…)"></textarea>
         <div style="display:flex;gap:8px;margin-top:8px;align-items:center">
           <button type="button" class="btn primary sm" id="parseBtn">Nhận diện</button>
-          <button type="button" class="btn sm" id="clipBtn">Dán từ clipboard</button>
-          <span class="hint" id="parseMsg"></span>
+          <button type="button" class="btn sm" id="imgBtn">📷 Ảnh</button>
+          <button type="button" class="btn sm" id="clipBtn">Dán</button>
         </div>
+        <div class="hint" id="parseMsg"></div>
       </details>
 
       <label class="f" for="fTitle">Nội dung nhắc *</label>
@@ -255,6 +271,7 @@ textarea.inp{resize:vertical;min-height:70px}
   <div class="dlg-h"><h2>Tuỳ chọn</h2><button class="icon-btn" data-close aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="dlg-b menu-list">
     <button data-act="notif"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1112 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 003.4 0"/></svg><span>Bật / thử thông báo<small id="notifState"></small></span></button>
+    <button data-act="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span>Cài đặt AI đọc ảnh<small id="aiState"></small></span></button>
     <button data-act="icsAll"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Đưa tất cả vào Lịch điện thoại<small>File .ics — Lịch tự báo kể cả khi tắt app</small></span></button>
     <button data-act="share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg><span>Gửi sang máy khác<small>Tạo link chứa các lời nhắc đang chờ, mở trên máy kia để nhập</small></span></button>
     <button data-act="backup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>Sao lưu (tải file .json)</span></button>
@@ -310,6 +327,44 @@ textarea.inp{resize:vertical;min-height:70px}
     <p>Dữ liệu lưu riêng trên từng máy. Dùng <b>Gửi sang máy khác</b> để chuyển lời nhắc từ máy tính sang điện thoại (gửi link qua Zalo).</p>
   </div>
 </dialog>
+
+<!-- Cài đặt AI -->
+<dialog id="aiDlg" class="sheet">
+  <div class="dlg-h"><h2>AI đọc ảnh</h2><button class="icon-btn" data-close aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="dlg-b">
+    <p class="hint" style="margin-top:0">Gửi ảnh chụp tin nhắn (📷, dán Ctrl+V hoặc kéo thả), AI đọc deadline, tóm gọn nội dung rồi đặt nhắc luôn. Key chỉ lưu trên máy này.</p>
+    <label class="f" for="aiProvider">Nhà cung cấp</label>
+    <select class="inp" id="aiProvider">
+      <option value="gemini">Google Gemini — miễn phí</option>
+      <option value="claude">Claude (Anthropic) — trả phí</option>
+    </select>
+    <label class="f" for="aiKey">API key</label>
+    <input class="inp" id="aiKey" type="password" autocomplete="off" placeholder="Dán API key vào đây">
+    <div class="hint" id="aiKeyHelp"></div>
+    <label class="f" for="aiModel">Model (để trống = mặc định)</label>
+    <input class="inp" id="aiModel" autocomplete="off">
+    <label class="check-row"><input type="checkbox" id="aiAuto"><span>Đọc xong <b>tự đặt nhắc luôn</b>, không cần bấm Lưu (vẫn sửa lại được)</span></label>
+    <div class="hint" id="aiStatus" style="margin-top:12px"></div>
+  </div>
+  <div class="dlg-f">
+    <button class="btn danger" id="aiClear">Xoá key</button><span class="sp"></span>
+    <button class="btn" id="aiTest">Thử</button>
+    <button class="btn primary" id="aiSave">Lưu</button>
+  </div>
+</dialog>
+
+<!-- Đang xử lý -->
+<dialog id="busyDlg" class="busy"><div class="spin"></div><p id="busyMsg">AI đang đọc…</p><small id="busySub"></small></dialog>
+
+<!-- Nhiều việc -->
+<dialog id="multiDlg" class="sheet">
+  <div class="dlg-h"><h2 id="multiTitle">Tìm thấy nhiều việc</h2><button class="icon-btn" data-close aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="dlg-b" id="multiList"></div>
+  <div class="dlg-f"><span class="sp"></span><button class="btn" data-close>Huỷ</button><button class="btn primary" id="multiAdd">Thêm các mục đã chọn</button></div>
+</dialog>
+
+<input type="file" id="imgFile" accept="image/*" hidden>
+<div class="drop-hint" id="dropHint">Thả ảnh vào để AI đọc</div>
 
 <div class="toast" id="toast"><span id="toastMsg"></span><button id="toastAct" hidden></button></div>
 
@@ -586,12 +641,24 @@ function applyParse(text){
   $('#parseMsg').textContent = got.length ? '✓ Đã lấy: ' + got.join(', ') : 'Không nhận diện được, hãy điền tay.';
   if (!r.deadline) $('#fDeadline').focus();
 }
-$('#parseBtn').onclick = () => { const t = $('#pasteText').value.trim(); if (t) applyParse(t); else $('#pasteText').focus(); };
+$('#parseBtn').onclick = () => { const t = $('#pasteText').value.trim(); if (t) formParse(t); else $('#pasteText').focus(); };
+$('#imgBtn').onclick = () => $('#imgFile').click();
 $('#clipBtn').onclick = async () => {
-  try { const t = await navigator.clipboard.readText(); if (t) { $('#pasteText').value = t; applyParse(t); } else $('#parseMsg').textContent = 'Clipboard trống.'; }
-  catch { $('#parseMsg').textContent = 'Trình duyệt chặn đọc clipboard — hãy dán tay (giữ ô → Dán).'; $('#pasteText').focus(); }
+  try {
+    if (navigator.clipboard.read) {
+      try {
+        const list = await navigator.clipboard.read();
+        for (const it of list) { const type = it.types.find(t => t.startsWith('image/')); if (type) { handleImage(await it.getType(type)); return; } }
+      } catch {}
+    }
+    const t = await navigator.clipboard.readText();
+    if (t) { $('#pasteText').value = t; formParse(t); } else $('#parseMsg').textContent = 'Clipboard trống.';
+  } catch { $('#parseMsg').textContent = 'Trình duyệt chặn đọc clipboard — hãy dán tay (giữ ô → Dán).'; $('#pasteText').focus(); }
 };
-$('#pasteText').addEventListener('paste', () => setTimeout(() => { const t = $('#pasteText').value.trim(); if (t) applyParse(t); }, 0));
+$('#pasteText').addEventListener('paste', e => {
+  if ([...(e.clipboardData?.items || [])].some(i => i.kind === 'file' && i.type.startsWith('image/'))) return;
+  setTimeout(() => { const t = $('#pasteText').value.trim(); if (t) formParse(t); }, 0);
+});
 
 $('#form').addEventListener('submit', e => {
   e.preventDefault();
@@ -752,11 +819,12 @@ $('#importYes').onclick = () => { const n = mergeItems(pendingImport || []); pen
 $('#importNo').onclick = () => { pendingImport = null; $('#importDlg').close(); };
 
 /* ================== Menu ================== */
-$('#menuBtn').onclick = () => { $('#notifState').textContent = notifStateText(); $('#menuDlg').showModal(); };
+$('#menuBtn').onclick = () => { $('#notifState').textContent = notifStateText(); $('#aiState').textContent = ai.key ? (ai.provider === 'claude' ? 'Claude' : 'Gemini') + ' · đã có key ✓' : 'Chưa có key — đang dùng nhận dạng chữ trong máy'; $('#menuDlg').showModal(); };
 $('#menuDlg').addEventListener('click', async e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const act = b.dataset.act;
   if (act === 'notif') { await enableNotif(true); $('#notifState').textContent = notifStateText(); return; }
+  if (act === 'ai') { $('#menuDlg').close(); openAISettings(); return; }
   $('#menuDlg').close();
   if (act === 'icsAll') { const a = items.filter(i => !i.done); if (!a.length) return toast('Không có lời nhắc đang chờ'); download('nhac-han.ics', buildICS(a), 'text/calendar;charset=utf-8'); toast(`Đã tải ${a.length} lời nhắc — mở file để thêm vào Lịch`); }
   else if (act === 'share') shareItems(items.filter(i => !i.done));
@@ -785,7 +853,7 @@ async function enableNotif(test){
   if (p === 'default') p = await Notification.requestPermission();
   renderBanners();
   if (p === 'granted' && test) notify('Nhắc Hạn', 'Thông báo đang hoạt động ✓', 'test');
-  if (p === 'denied') toast('Thông báo bị chặn — vào cài đặt trang web để cho phép');
+  if (p === 'denied' && test) toast('Thông báo bị chặn — vào cài đặt trang web để cho phép');
   return p === 'granted';
 }
 let askedNotif = false;
@@ -862,20 +930,250 @@ function toast(msg, actLabel, actFn, ms = 3500){
   clearTimeout(toastTimer); toastTimer = setTimeout(() => $('#toast').classList.remove('show'), ms);
 }
 
+/* ================== AI đọc ảnh / tin nhắn ================== */
+const AI_KEY = 'nhachan.ai';
+const AI_DEFAULT_MODEL = { gemini: 'gemini-flash-latest', claude: 'claude-haiku-5-5' };
+let ai = (() => { try { return { provider: 'gemini', key: '', model: '', auto: true, ...JSON.parse(localStorage.getItem(AI_KEY) || '{}') }; } catch { return { provider: 'gemini', key: '', model: '', auto: true }; } })();
+const saveAI = () => localStorage.setItem(AI_KEY, JSON.stringify(ai));
+
+function aiPrompt(){
+  const n = new Date();
+  const wd = ['Chủ nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'][n.getDay()];
+  const tz = -n.getTimezoneOffset() / 60;
+  return `Bạn là trợ lý tạo lời nhắc công việc. Đọc nội dung (ảnh chụp tin nhắn/thông báo hoặc văn bản) và trích ra các việc cần làm có hạn chót.
+Bây giờ là ${wd}, ${pad(n.getDate())}/${pad(n.getMonth()+1)}/${n.getFullYear()} ${pad(n.getHours())}:${pad(n.getMinutes())} (GMT${tz >= 0 ? '+' : ''}${tz}).
+
+Chỉ trả về JSON đúng dạng:
+{"tasks":[{"title":"...","deadline":"YYYY-MM-DDTHH:mm","link":"...","note":"..."}]}
+
+Quy tắc:
+- title: tiếng Việt, ngắn gọn nhưng đủ hiểu (tối đa ~70 ký tự), bắt đầu bằng động từ, nêu rõ việc gì + đối tượng/kỳ. VD: "Giải trình chiết khấu & TG30 T10.2026", "Hoàn thành khoá LMS T12: Giá trị Trung thực".
+- deadline: giờ địa phương dạng YYYY-MM-DDTHH:mm. "17h00" = 17:00, "23h59" = 23:59. Có ngày mà không có giờ → 17:00. Không ghi năm → lấy lần gần nhất sắp tới. Hiểu "hôm nay", "mai", "thứ 6 này"… theo thời điểm hiện tại. Giờ gửi tin nhắn (VD "11:16 SA" cạnh tên người gửi) KHÔNG phải deadline. Không có hạn → null.
+- link: URL đầy đủ quan trọng nhất (link tài liệu/biểu mẫu cần làm). Nếu link hiện ở nhiều chỗ, lấy bản đầy đủ nhất. Không có → "".
+- note: tóm tắt các yêu cầu/lưu ý quan trọng, 1–4 dòng ngắn, mỗi dòng bắt đầu "- ". Bỏ lời chào, cảm ơn, chữ ký.
+- Mỗi việc có hạn riêng là một task. Thường chỉ có 1 task.
+- Không bịa thông tin không có trong nội dung.`;
+}
+
+async function imageToB64(blob){
+  const url = URL.createObjectURL(blob);
+  try {
+    const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
+    const max = 1800, sc = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * sc); c.height = Math.round(img.naturalHeight * sc);
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+    return { mime: 'image/jpeg', data: c.toDataURL('image/jpeg', 0.88).split(',')[1] };
+  } finally { URL.revokeObjectURL(url); }
+}
+
+function aiError(status, msg){
+  if (status === 400 && /api key|API_KEY/i.test(msg)) return 'API key không hợp lệ — kiểm tra lại trong Cài đặt AI.';
+  if (status === 401 || status === 403) return 'API key không hợp lệ hoặc chưa được cấp quyền.';
+  if (status === 429) return 'Hết lượt dùng miễn phí tạm thời — đợi 1 phút rồi thử lại.';
+  return 'Lỗi AI (' + status + '): ' + String(msg).slice(0, 160);
+}
+async function callGemini(img, text){
+  const parts = [{ text: aiPrompt() }];
+  if (img) parts.push({ inline_data: { mime_type: img.mime, data: img.data } });
+  if (text) parts.push({ text: 'Nội dung:\n' + text });
+  const models = [...new Set([ai.model || AI_DEFAULT_MODEL.gemini, 'gemini-flash-lite-latest', 'gemini-2.5-flash'])];
+  let last = '';
+  for (const m of models) {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(ai.key)}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: { responseMimeType: 'application/json', temperature: 0.2 } })
+    });
+    const j = await res.json().catch(() => ({}));
+    if (res.ok) return (j.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
+    last = aiError(res.status, j.error?.message || res.statusText);
+    if (![404, 429, 500, 503].includes(res.status)) break; // lỗi key thì dừng, lỗi model/quá tải thì thử model khác
+  }
+  throw new Error(last);
+}
+async function callClaude(img, text){
+  const content = [];
+  if (img) content.push({ type: 'image', source: { type: 'base64', media_type: img.mime, data: img.data } });
+  content.push({ type: 'text', text: aiPrompt() + (text ? '\n\nNội dung:\n' + text : '') });
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-api-key': ai.key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+    body: JSON.stringify({ model: ai.model || AI_DEFAULT_MODEL.claude, max_tokens: 1200, messages: [{ role: 'user', content }] })
+  });
+  const j = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(aiError(res.status, j.error?.message || res.statusText));
+  return (j.content || []).map(c => c.text || '').join('');
+}
+function parseAITasks(raw){
+  const a = raw.indexOf('{'), b = raw.lastIndexOf('}');
+  if (a < 0 || b < a) throw new Error('AI trả về không đúng định dạng.');
+  const j = JSON.parse(raw.slice(a, b + 1));
+  const arr = Array.isArray(j.tasks) ? j.tasks : [j];
+  return arr.map(t => {
+    let dl = null;
+    const m = String(t.deadline || '').match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/);
+    if (m) dl = new Date(+m[1], +m[2]-1, +m[3], +m[4], +m[5]).getTime();
+    let link = String(t.link || '').trim(); if (link && !/^https?:\/\//i.test(link)) link = '';
+    return { title: String(t.title || '').trim().slice(0, 200), deadline: dl, link, note: String(t.note || '').trim() };
+  }).filter(t => t.title);
+}
+async function aiExtract({ blob, text }){
+  const img = blob ? await imageToB64(blob) : null;
+  const raw = ai.provider === 'claude' ? await callClaude(img, text) : await callGemini(img, text);
+  return parseAITasks(raw);
+}
+
+/* OCR trong máy (khi chưa có key) */
+let tessLoading = null;
+function loadTesseract(){
+  if (window.Tesseract) return Promise.resolve();
+  return tessLoading ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js'; s.onload = ok; s.onerror = () => { tessLoading = null; no(new Error('Không tải được bộ nhận dạng chữ (cần mạng).')); }; document.head.appendChild(s); });
+}
+async function ocrImage(blob){
+  await loadTesseract();
+  const w = await Tesseract.createWorker('vie', 1, { logger: m => { if (m.status === 'recognizing text') $('#busySub').textContent = Math.round(m.progress * 100) + '%'; } });
+  try { const { data } = await w.recognize(blob); return data.text || ''; } finally { w.terminate(); }
+}
+
+/* Điều phối */
+const busy = (msg, sub = '') => { $('#busyMsg').textContent = msg; $('#busySub').textContent = sub; if (!$('#busyDlg').open) $('#busyDlg').showModal(); };
+const unbusy = () => { if ($('#busyDlg').open) $('#busyDlg').close(); };
+
+async function handleImage(blob){
+  if (!blob) return;
+  try {
+    if (ai.key) {
+      busy('AI đang đọc ảnh…', 'Thường mất 3–10 giây');
+      const tasks = await aiExtract({ blob });
+      unbusy(); applyTasks(tasks, true);
+    } else {
+      busy('Đang nhận dạng chữ trong ảnh…', 'Lần đầu cần tải bộ dữ liệu, hơi lâu');
+      const text = await ocrImage(blob);
+      unbusy();
+      const r = parseMessage(text);
+      applyTasks(r.title ? [{ title: r.title, deadline: r.deadline || null, link: r.link || '', note: r.note || '' }] : [], false);
+      toast('Mẹo: thêm API key Gemini (miễn phí) để AI đọc & tóm tắt chuẩn hơn', 'Cài đặt', openAISettings, 7000);
+    }
+  } catch (e) { unbusy(); toast(e.message || 'Không đọc được ảnh'); console.error(e); }
+}
+async function handleText(text, inForm){
+  text = String(text || '').trim(); if (!text) return;
+  if (!ai.key) { if (!inForm) openForm(); $('#pasteText').value = text; applyParse(text); return; }
+  try { busy('AI đang đọc tin nhắn…'); const tasks = await aiExtract({ text }); unbusy(); applyTasks(tasks, !inForm); }
+  catch (e) { unbusy(); toast(e.message); if (!inForm) openForm(); $('#pasteText').value = text; applyParse(text); }
+}
+function formParse(text){ if (ai.key) handleText(text, true); else applyParse(text); }
+
+function addFromTask(t){
+  const it = normalize({ title: t.title, deadline: t.deadline, link: t.link, note: t.note, remind: DEFAULT_REMIND.slice(), id: uid(), createdAt: Date.now() });
+  markPastOffsets(it); items.push(it); return it;
+}
+function fillForm(t){
+  if (!$('#formDlg').open) openForm(null, {});
+  $('#fTitle').value = t.title || '';
+  if (t.deadline) $('#fDeadline').value = toLocalInput(t.deadline);
+  if (t.link) $('#fLink').value = t.link;
+  if (t.note) $('#fNote').value = t.note;
+  $('#parseMsg').textContent = t.deadline ? '✓ Đã điền — kiểm tra rồi bấm Lưu' : '⚠ Không thấy hạn chót — chọn hạn bên dưới';
+  if (!t.deadline) $('#fDeadline').focus();
+}
+function applyTasks(tasks, allowAuto){
+  const now = Date.now();
+  if (!tasks.length) { toast('Không đọc được nội dung, hãy điền tay'); fillForm({}); return; }
+  if (tasks.length === 1) {
+    const t = tasks[0];
+    if (allowAuto && ai.auto && t.deadline && t.deadline > now) {
+      if ($('#formDlg').open) $('#formDlg').close();
+      const it = addFromTask(t); save(); render();
+      toast(`✓ Đã đặt nhắc: ${t.title} · ${fmtDeadline(t.deadline)}`, 'Sửa', () => openForm(it.id), 8000);
+      maybeAskNotif();
+    } else fillForm(t);
+    return;
+  }
+  $('#multiTitle').textContent = `Tìm thấy ${tasks.length} việc`;
+  $('#multiList').innerHTML = tasks.map((t, i) => `<label class="task-pick"><input type="checkbox" data-i="${i}" ${t.deadline ? 'checked' : ''}><span><b>${esc(t.title)}</b><small>${t.deadline ? '⏰ ' + fmtDeadline(t.deadline) : '⚠ Không có hạn — sẽ đặt 17h mai'}</small></span></label>`).join('');
+  $('#multiAdd').onclick = () => {
+    const picked = $$('#multiList input:checked').map(x => tasks[+x.dataset.i]);
+    const tmr = new Date(); tmr.setDate(tmr.getDate() + 1); tmr.setHours(17, 0, 0, 0);
+    picked.forEach(t => addFromTask({ ...t, deadline: t.deadline || tmr.getTime() }));
+    save(); render(); $('#multiDlg').close(); if ($('#formDlg').open) $('#formDlg').close();
+    toast(`✓ Đã đặt ${picked.length} lời nhắc`); maybeAskNotif();
+  };
+  $('#multiDlg').showModal();
+}
+
+/* Cài đặt AI */
+function aiHelp(){
+  const p = $('#aiProvider').value;
+  $('#aiModel').placeholder = AI_DEFAULT_MODEL[p];
+  $('#aiKeyHelp').innerHTML = p === 'gemini'
+    ? 'Lấy key miễn phí: vào <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> → đăng nhập Google → <b>Create API key</b> → copy dán vào đây. Lưu ý: gói miễn phí của Google có thể dùng dữ liệu gửi lên để cải thiện sản phẩm.'
+    : 'Lấy key tại <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> (tính phí theo lượt dùng).';
+}
+function openAISettings(){
+  $('#aiProvider').value = ai.provider; $('#aiKey').value = ai.key; $('#aiModel').value = ai.model; $('#aiAuto').checked = ai.auto;
+  $('#aiStatus').textContent = ''; aiHelp(); $('#aiDlg').showModal();
+}
+function readAIForm(){ return { provider: $('#aiProvider').value, key: $('#aiKey').value.trim(), model: $('#aiModel').value.trim(), auto: $('#aiAuto').checked }; }
+$('#aiProvider').onchange = aiHelp;
+$('#aiSave').onclick = () => { ai = readAIForm(); saveAI(); $('#aiDlg').close(); toast(ai.key ? 'Đã lưu — gửi ảnh để thử nhé' : 'Đã lưu'); };
+$('#aiClear').onclick = () => { $('#aiKey').value = ''; ai.key = ''; saveAI(); $('#aiStatus').textContent = 'Đã xoá key.'; };
+$('#aiTest').onclick = async () => {
+  const old = ai; ai = readAIForm();
+  if (!ai.key) { ai = old; $('#aiStatus').textContent = 'Chưa nhập key.'; return; }
+  $('#aiStatus').textContent = 'Đang thử…';
+  try { const t = await aiExtract({ text: 'Dear anh chị, nhờ CH nộp báo cáo tồn kho tháng 11. Deadline: 17h00 ngày mai. Cảm ơn.' }); $('#aiStatus').innerHTML = '✅ Hoạt động! AI đọc được: <b>' + esc(t[0]?.title || '?') + '</b> · ' + (t[0]?.deadline ? fmtDeadline(t[0].deadline) : 'không có hạn'); saveAI(); }
+  catch (e) { $('#aiStatus').textContent = '❌ ' + e.message; ai = old; }
+};
+
+/* Nguồn ảnh: nút 📷, dán Ctrl+V, kéo thả */
+$('#snapBtn').onclick = () => $('#imgFile').click();
+$('#imgFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) handleImage(f); };
+document.addEventListener('paste', e => {
+  const items_ = [...(e.clipboardData?.items || [])];
+  const img = items_.find(i => i.kind === 'file' && i.type.startsWith('image/'));
+  if (img) { e.preventDefault(); handleImage(img.getAsFile()); return; }
+  // Dán chữ ở màn hình chính (không ở ô nhập, không có hộp thoại) → coi như tin nhắn
+  const tag = document.activeElement?.tagName;
+  if (!$$('dialog[open]').length && tag !== 'INPUT' && tag !== 'TEXTAREA') {
+    const t = e.clipboardData?.getData('text'); if (t && t.trim().length > 8) { e.preventDefault(); handleText(t, false); }
+  }
+});
+let dragN = 0;
+document.addEventListener('dragenter', e => { if ([...(e.dataTransfer?.types || [])].includes('Files')) { dragN++; $('#dropHint').classList.add('on'); } });
+document.addEventListener('dragleave', () => { if (--dragN <= 0) { dragN = 0; $('#dropHint').classList.remove('on'); } });
+document.addEventListener('dragover', e => e.preventDefault());
+document.addEventListener('drop', e => {
+  e.preventDefault(); dragN = 0; $('#dropHint').classList.remove('on');
+  const f = [...(e.dataTransfer?.files || [])].find(f => f.type.startsWith('image/')); if (f) handleImage(f);
+});
+
+/* Nhận ảnh/chữ được chia sẻ từ app khác (Android: Chia sẻ → Nhắc Hạn) */
+async function checkShared(){
+  if (!new URLSearchParams(location.search).has('shared') || !('caches' in window)) return;
+  history.replaceState(null, '', location.pathname);
+  try {
+    const c = await caches.open('nhachan-share');
+    const img = await c.match('shared-image'); const txt = await c.match('shared-text');
+    await c.delete('shared-image'); await c.delete('shared-text');
+    if (img) handleImage(await img.blob());
+    else if (txt) handleText(await txt.text(), false);
+  } catch (e) { console.error(e); }
+}
+
 /* ================== Khởi động ================== */
 $$('.tab').forEach(b => b.onclick = () => { tab = b.dataset.tab; render(); });
 $('#search').addEventListener('input', e => { query = e.target.value; render(); });
 $('#fab').onclick = () => openForm();
 $('#addDesk').onclick = () => openForm();
 document.addEventListener('click', e => { if (e.target.closest('[data-close]')) e.target.closest('dialog').close(); });
-$$('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d && d.id !== 'importDlg') d.close(); }));
+$$('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d && !['importDlg','busyDlg'].includes(d.id)) d.close(); }));
 document.addEventListener('keydown', e => { if ((e.key === 'n' || e.key === 'N') && !e.ctrlKey && !e.metaKey && !$$('dialog[open]').length && document.activeElement.tagName !== 'INPUT') { e.preventDefault(); openForm(); } });
 window.addEventListener('storage', e => { if (e.key === KEY) { items = load(); render(); } });
 window.addEventListener('hashchange', checkImportHash);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { checkDue(); render(); } });
 
 items = items.map(normalize);
-render(); renderBanners(); checkImportHash(); updateBadge();
+render(); renderBanners(); checkImportHash(); updateBadge(); checkShared();
 setTimeout(checkDue, 800);
 setInterval(checkDue, 15000);
 setInterval(render, 30000);

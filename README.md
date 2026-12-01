@@ -4,6 +4,7 @@ Web-app ghi lời nhắc + deadline, báo khi sắp tới hạn. Chạy trên đ
 
 ## Tính năng
 
+- **🤖 AI đọc ảnh**: bấm 📷 chọn ảnh chụp tin nhắn, hoặc dán ảnh (Ctrl+V), kéo thả ảnh, hay trên Android bấm **Chia sẻ → Nhắc Hạn**. AI đọc deadline, tóm gọn nội dung, lấy link rồi **tự đặt nhắc**. Dùng Google Gemini (key miễn phí tại https://aistudio.google.com/apikey) hoặc Claude. Chưa có key thì app nhận dạng chữ ngay trên máy (Tesseract), kém chính xác hơn.
 - **Dán tin nhắn, tự điền**: dán nguyên tin thông báo (Zalo, mail…), app tự lấy tiêu đề, deadline (`17h00 ngày 05/12/2026`, `23h59 ngày 5 tháng 12 2026`, `9h sáng mai`…) và link.
 - **Chọn hạn nhanh**: 17h hôm nay, +1 giờ, 17h mai, 9h sáng mai, 17h thứ 6, cuối tháng.
 - **Nhắc nhiều mốc**: đúng hạn, 15 phút, 30 phút, 1 giờ, 3 giờ, 1 ngày, 2 ngày, 1 tuần (chọn bao nhiêu mốc cũng được).
